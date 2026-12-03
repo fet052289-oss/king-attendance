@@ -1,0 +1,32 @@
+
+:root{--bg:#faf6f5;--ink:#2b2325;--mute:#7b6f72;--line:#eaded9;--acc:#b9707f;--accd:#9a5666;--accl:#f6e6e9;--ok:#3f8f5f;--warn:#c27a1a;--bad:#c0392b;--info:#3b6fb0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 80px}
+h1{font-size:20px;margin:6px 0 2px}h2{font-size:17px;margin:0 0 10px}
+.mute{color:var(--mute);font-size:14px}.small{font-size:13px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5;display:flex;overflow-x:auto}
+nav button{flex:1;min-width:64px;background:none;color:var(--ink);border-radius:0;padding:12px 6px;border-bottom:3px solid transparent;font-size:15px}
+nav button.on{color:var(--accd);border-bottom-color:var(--acc);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:auto}
+button{font:inherit;border:0;border-radius:12px;padding:11px 15px;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}button.line{background:#fff;color:var(--accd);border:1px solid var(--acc)}button.sm{padding:6px 11px;font-size:14px;border-radius:9px}
+.big{width:100%;padding:20px 8px;font-size:21px;font-weight:700;border-radius:18px;margin-bottom:10px}
+.big small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.in{background:var(--ok)}.out{background:var(--info)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{padding:9px 12px;border-radius:10px;margin:10px 0;font-size:15px}.err{background:#fbe4e0;color:var(--bad)}.good{background:#e3f3ea;color:var(--ok)}.note{background:#fdf0dc;color:#8a5a12}
+.banner{background:#fdf0dc;border:1px solid #f0d49a;color:#7a4f0d;border-radius:12px;padding:11px 13px;font-weight:600;margin-top:12px}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;background:#eee;white-space:nowrap}
+.t-normal{background:#e3f3ea;color:var(--ok)}.t-late,.t-early,.t-pending{background:#fdf0dc;color:var(--warn)}
+.t-missing,.t-absent,.t-fence,.t-rejected{background:#fbe4e0;color:var(--bad)}.t-leave,.t-approved{background:#e3edf8;color:var(--info)}.t-field,.t-duty{background:var(--accl);color:var(--accd)}.t-off{background:#f3f0ef;color:#999}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:500;white-space:nowrap}
+.kpi{display:flex;gap:8px;flex-wrap:wrap}.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-width:70px}.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mute)}
+.bar{height:8px;background:#f0e6e3;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc)}
+.legal{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px;margin-top:10px}
+.fr{background:#fff4f2}.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;background:#fff;color:var(--accd);border:1px solid var(--acc)}.seg button.on{background:var(--acc);color:#fff}.sheet{position:fixed;inset:0;background:rgba(40,25,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}.sheet>div{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 24px}@media(min-width:700px){.sheet{align-items:center}.sheet>div{border-radius:20px}}.hide{display:none}.scroll{overflow-x:auto}
+
+.dpb{font-size:15px}.warnrow{background:#fff4f2}.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:4px}
+.auth{max-width:420px;margin:40px auto}.help li{margin:4px 0}
