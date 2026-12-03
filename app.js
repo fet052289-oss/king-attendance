@@ -24,7 +24,8 @@ const $=i=>document.getElementById(i);
 const SET_DEF={start:'10:00',end:'18:00',grace:10,defaultRadius:200,company:'皇藝文創有限公司',payday:5,sickMode:'half',holExtra:{},holOff:[]};
 let SET={...SET_DEF};
 let S={me:null,people:[],sites:[],punches:[],leaves:[],kv:{},months:new Set(),invite:''};
-let UI={role:'emp',tab:'punch',msg:null,cal:null,pend:null,authMode:'login',busy:false};
+let UI={role:'emp',tab:'punch',msg:null,cal:null,pend:null,authMode:'login',busy:false,f:{}};
+const fv=k=>esc(UI.f[k]||'');
 const person=id=>S.people.find(p=>p.id===id)||(S.me&&S.me.id===id?S.me:null);
 const pname=id=>person(id)?.name||'（已刪除）';
 const isAdmin=()=>S.me&&S.me.role==='admin';
@@ -218,25 +219,24 @@ const ymSel=(idY,idM,y,m)=>{const Y=pd(today())[0],ys=[];for(let i=Y+1;i>Y-5;i--
 /* ================= 登入 ================= */
 function viewAuth(){
   const m=UI.authMode;
-  if(m==='reset')return`<div class="auth"><h1>設定新密碼</h1>${M()}<div class="card"><label>新密碼（至少 8 碼）</label><input type="password" id="np1"><label>再輸入一次</label><input type="password" id="np2"><button style="width:100%;margin-top:12px" id="npok">儲存</button></div></div>`;
+  if(m==='reset')return`<div class="auth"><h1>設定新密碼</h1>${M()}<div class="card"><label>新密碼（至少 8 碼）</label><input type="password" id="np1" data-keep="np1" value="${fv('np1')}"><label>再輸入一次</label><input type="password" id="np2" data-keep="np2" value="${fv('np2')}"><button style="width:100%;margin-top:12px" id="npok">儲存</button></div></div>`;
   return`<div class="auth"><h1>國王才藝｜出勤打卡</h1>${M()}<div class="card"><div class="seg"><button data-am="login" class="${m==='login'?'on':''}">登入</button><button data-am="signup" class="${m==='signup'?'on':''}">第一次使用（註冊）</button></div>
-  ${m==='signup'?`<label>姓名（請填和公司登記一樣的全名）</label><input id="au_name" autocomplete="name">`:''}
-  <label>Email</label><input type="email" id="au_email" autocomplete="username"><label>密碼${m==='signup'?'（至少 8 碼）':''}</label><input type="password" id="au_pw" autocomplete="${m==='signup'?'new-password':'current-password'}">
-  ${m==='signup'?`<label>公司邀請碼（向管理員索取）</label><input id="au_inv">`:''}
+  ${m==='signup'?`<label>姓名（請填和公司登記一樣的全名）</label><input id="au_name" data-keep="au_name" value="${fv('au_name')}" autocomplete="name">`:''}
+  <label>Email</label><input type="email" id="au_email" data-keep="au_email" value="${fv('au_email')}" autocomplete="username"><label>密碼${m==='signup'?'（至少 8 碼）':''}</label><input type="password" id="au_pw" data-keep="au_pw" value="${fv('au_pw')}" autocomplete="${m==='signup'?'new-password':'current-password'}">
+  ${m==='signup'?`<label>公司邀請碼（向管理員索取）</label><input id="au_inv" data-keep="au_inv" value="${fv('au_inv')}">`:''}
   <button style="width:100%;margin-top:14px" id="auok" ${UI.busy?'disabled':''}>${m==='signup'?'註冊':'登入'}</button>
   ${m==='login'?`<p class="small"><a href="#" id="forgot">忘記密碼？</a></p>`:''}</div>
   <p class="mute small">打開後可以按瀏覽器的「分享 → 加入主畫面」（iPhone）或「⋮ → 加到主畫面」（Android），之後像 App 一樣開啟。</p></div>`;
 }
-async function doAuth(){
-  const email=$('au_email').value.trim(),pw=$('au_pw').value;
+async function doAuth({email,pw,name,invite}){
   if(!email||!pw)return err('請輸入 Email 和密碼');
   if(UI.authMode==='signup'){
-    const name=$('au_name').value.trim(),invite=$('au_inv').value.trim();if(!name)return err('請填姓名');if(pw.length<8)return err('密碼至少 8 碼');
+    if(!name)return err('請填姓名');if(pw.length<8)return err('密碼至少 8 碼');
     const{data,error}=await sb.auth.signUp({email,password:pw,options:{data:{name,invite},emailRedirectTo:location.origin+location.pathname}});
     if(error)return err(/Database error|BAD_INVITE|REGISTRATION_CLOSED/.test(error.message)?'邀請碼不正確，或管理員還沒開放註冊':error.message);
-    if(!data.session){UI.msg=['good','註冊成功！請到信箱點確認信，再回來登入。'];UI.authMode='login';return render()}
+    if(!data.session){UI.f={au_email:email};UI.msg=['good','註冊成功！請到信箱點確認信，再回來登入。'];UI.authMode='login';return render()}
   }else{const{error}=await sb.auth.signInWithPassword({email,password:pw});if(error)return err('Email 或密碼不正確')}
-  await boot();
+  UI.f={};await boot();
 }
 
 /* ================= 畫面框架 ================= */
@@ -466,8 +466,8 @@ document.addEventListener('click',async e=>{
   if(d.goto){UI.role='admin';UI.tab=d.goto;return render()}
   if(id==='logout'){await sb.auth.signOut();S.me=null;S.session=null;UI.msg=null;return render()}
   if(d.am){UI.authMode=d.am;UI.msg=null;return render()}
-  if(id==='auok'){UI.busy=true;render();try{await doAuth()}finally{UI.busy=false;render()}return}
-  if(id==='forgot'){const em=$('au_email').value.trim();if(!em)return err('請先填 Email');const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});UI.msg=error?['err',error.message]:['good','已寄出重設密碼信，請到信箱點連結'];return render()}
+  if(id==='auok'){const v=k=>(($(k)||{}).value??UI.f[k]??'');const a={email:v('au_email').trim(),pw:v('au_pw'),name:v('au_name').trim(),invite:v('au_inv').trim()};UI.busy=true;render();try{await doAuth(a)}finally{UI.busy=false;render()}return}
+  if(id==='forgot'){const em=(($('au_email')||{}).value||UI.f.au_email||'').trim();if(!em)return err('請先填 Email');const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});UI.msg=error?['err',error.message]:['good','已寄出重設密碼信，請到信箱點連結'];return render()}
   if(id==='npok'){const a=$('np1').value,b=$('np2').value;if(a.length<8)return err('密碼至少 8 碼');if(a!==b)return err('兩次密碼不一樣');const{error}=await sb.auth.updateUser({password:a});if(error)return err(error);UI.authMode='login';UI.msg=['good','密碼已更新'];return boot()}
   if(id==='agree')return run(()=>API.consent());
   if(d.pdet){UI.det=d.pdet;return render()}
@@ -508,7 +508,7 @@ document.addEventListener('click',async e=>{
   if(id==='eatt')return exportAtt(EX.y,EX.m,activePeople().filter(tracked).map(p=>p.id));
   if(id==='elv'){const r=[['單號','姓名','日期','時段','狀態','退回原因']];S.leaves.forEach(l=>r.push([l.no,pname(l.pid),l.start,UN[l.unit],l.status,l.reason2||'']));return saveCsv('請假紀錄.csv',r)}
   /* 設定 */
-  if(id==='invok')return run(()=>API.setInvite($('inv').value.trim()),'邀請碼已儲存');
+  if(id==='invok'){const c=$('inv').value.trim();return run(()=>API.setInvite(c),'邀請碼已儲存')}
   if(id==='setok'){if(tm(SET.start)>=tm(SET.end))return err('上班時間要早於下班時間');return run(()=>API.saveSet(),'已儲存')}
   if(id==='holadd'){if(!HF.date||!HF.name.trim())return err('請選日期並填名稱');SET.holExtra={...SET.holExtra,[HF.date]:HF.name.trim()};SET.holOff=(SET.holOff||[]).filter(x=>x!==HF.date);HF={date:'',name:''};return run(()=>API.saveSet(),'已新增公休')}
   if(d.holdel){const o={...SET.holExtra};delete o[d.holdel];SET.holExtra=o;return run(()=>API.saveSet())}
@@ -519,9 +519,9 @@ document.addEventListener('click',async e=>{
   if(d.genym){const[y,m]=d.genym.split('-').map(Number);SM={y,m};return genSlips(activePeople().map(p=>p.id),y,m,t)}
   if(id==='payall'){const ym=ymOf(PM.y,PM.m);return run(async()=>{for(const p of activePeople()){const r=payRecOf(ym,p.id);if(r.status!=='paid'){r.status='paid';r.date=r.date||today();r.amount=payCalc(p.id,PM.y,PM.m).net;await API.kvSet(`payment:${ym}:${p.id}`,r)}}},'已全部標記為已付')}
   if(id==='payexp'){const rows=[['月份','姓名','實領','狀態','支付日期','方式','備註']];Object.keys(S.kv).filter(k=>k.startsWith('payment:')).sort().forEach(k=>{const[,ym,pid]=k.split(':'),r=S.kv[k];rows.push([ym,pname(pid),r.amount??'',r.status==='paid'?'已付':'未付',r.date,r.method,r.note])});return saveCsv('薪資支付紀錄.csv',rows)}
-  if(id==='paysave'){SET.company=$('pco').value.trim()||'皇藝文創有限公司';SET.payday=+$('ppd').value;return run(()=>API.saveSet(),'已儲存')}
+  if(id==='paysave'){const co=$('pco').value.trim(),pdv=+$('ppd').value;SET.company=co||'皇藝文創有限公司';SET.payday=pdv;return run(()=>API.saveSet(),'已儲存')}
 });
-document.addEventListener('input',e=>{const d=e.target.dataset;if(d.pf&&UI.pend)UI.pend.f[d.pf]=e.target.value;if(d.cf)CF[d.cf]=e.target.value;if(e.target.id==='hfn')HF.name=e.target.value});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.keep)UI.f[d.keep]=e.target.value;if(d.pf&&UI.pend)UI.pend.f[d.pf]=e.target.value;if(d.cf)CF[d.cf]=e.target.value;if(e.target.id==='hfn')HF.name=e.target.value});
 document.addEventListener('change',async e=>{
   const t=e.target,d=t.dataset,v=t.value;
   if(t.id==='calbg')return;

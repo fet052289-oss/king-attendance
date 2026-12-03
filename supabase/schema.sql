@@ -185,3 +185,11 @@ create policy sp_admin on settings_private for all to authenticated using (is_ad
 
 drop policy if exists kv_admin on admin_kv;
 create policy kv_admin on admin_kv for all to authenticated using (is_admin()) with check (is_admin());
+
+-- ── 權限（沒勾自動授權時也能用）──
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table people, sites, punches, leaves, admin_kv, settings_private to authenticated;
+grant select, update on table settings to authenticated;
+grant execute on function my_pid(), is_admin(), give_consent() to authenticated;
+revoke all on table people, sites, punches, leaves, settings, settings_private, admin_kv from anon;
+revoke execute on function give_consent() from anon;
